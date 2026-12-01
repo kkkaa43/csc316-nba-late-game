@@ -43,8 +43,10 @@
     const svg = d3.select(node).attr('width', w).attr('height', H).attr('viewBox', `0 0 ${w} ${H}`);
     svg.selectAll('*').remove();
     const maxN = d3.max(gs, (g) => d3.max(g.bins, (b) => b.n));
-    const r = d3.scaleSqrt().domain([0, maxN]).range([0, Math.min(17, panelW / 12)]);
-    const y = d3.scaleLinear().domain([0, 0.7]).clamp(true).range([panelH, 0]);
+    const maxRadius = Math.min(17, panelW / 12);
+    const r = d3.scaleSqrt().domain([0, maxN]).range([0, maxRadius]);
+    // Leave room for bubbles at 0% so they do not cover the x-axis labels.
+    const y = d3.scaleLinear().domain([0, 0.7]).clamp(true).range([panelH - maxRadius - 4, maxRadius + 4]);
     const x = d3.scalePoint().domain(BUCKETS.map((b) => b.key)).range([0, panelW]).padding(0.6);
     const dim = selection.deficit !== null;
     gs.forEach((g, i) => {
@@ -63,7 +65,6 @@
       }
       // Average comeback rate for this deficit band, regardless of pace.
       p.append('line').attr('x1', 0).attr('x2', panelW).attr('y1', y(g.rate)).attr('y2', y(g.rate)).attr('stroke', '#17273b').attr('stroke-dasharray', '4 4').attr('opacity', 0.6);
-      p.append('text').attr('x', panelW - 4).attr('y', y(g.rate) - 5).attr('text-anchor', 'end').attr('font-size', 10).attr('fill', '#33475b').text(`avg ${pct(g.rate)}`);
       const valid = g.bins.filter((b) => b.n > 0);
       p.append('path').datum(valid).attr('d', d3.line().x((b) => x(b.key)).y((b) => y(b.rate))).attr('fill', 'none').attr('stroke', DEFICIT_COLORS[g.deficit]).attr('stroke-width', 1.5).attr('opacity', 0.5);
       const bubbles = p.selectAll('g.bubble').data(valid).join('g').attr('class', 'bubble')
@@ -76,7 +77,7 @@
       });
       if (ci) bubbles.append('line').attr('y1', (b) => y(b.ci[0]) - y(b.rate)).attr('y2', (b) => y(b.ci[1]) - y(b.rate)).attr('stroke', '#8d9aac').attr('stroke-width', 1.2);
       bubbles.append('circle').attr('r', (b) => Math.max(3, r(b.n))).attr('fill', DEFICIT_COLORS[g.deficit]).attr('fill-opacity', 0.78).attr('stroke', '#fff').attr('stroke-width', 1.5);
-      p.append('g').attr('transform', `translate(0,${panelH})`).call(d3.axisBottom(x).tickSize(0).tickFormat((k) => { const b = BUCKETS.find((v) => v.key === k); return panelW < 230 ? b.short : b.label; }))
+      p.append('g').attr('transform', `translate(0,${panelH})`).call(d3.axisBottom(x).tickSize(0).tickFormat((k) => { const b = BUCKETS.find((v) => v.key === k); return panelW < 300 ? b.short : b.label; }))
         .call((a) => a.select('.domain').attr('stroke', '#b8c4cf'))
         .call((a) => a.selectAll('text').attr('fill', '#4d5e70').attr('font-size', 10.5).attr('dy', '1.3em'));
     });
@@ -87,7 +88,7 @@
 </script>
 
 <div class="chart-controls">
-  <p class="axis-caption">X: change in the trailing team's field-goal attempts, final 5:00 vs. the 5:00 before (10:00–5:00). Y: share of games the trailing team won. Bubble area = number of games.</p>
+  <p class="axis-caption">X: change in attempts in the final five minutes. Y: comeback rate. Bubble area: games. Dashed line: deficit average.</p>
   <label class="check"><input type="checkbox" bind:checked={showCI} /> Show 95% intervals</label>
 </div>
 <div class="pace-surface" bind:clientWidth={width}>

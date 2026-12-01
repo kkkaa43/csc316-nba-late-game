@@ -17,8 +17,8 @@
     { key: 'turnovers_per_min', label: 'Turnovers / min', color: '#6a5fc1', fmt: num2 }
   ];
   const ARC = '#e0784f';
-  const shown = $derived(hovered ?? data.find((d) => isSelected(d)));
-  const extremes = $derived(Object.fromEntries(metrics.map((m) => [m.key, d3.extent(data, (d) => d[m.key])])));
+  const selected = $derived(data.find((d) => isSelected(d)));
+  const shown = $derived(hovered ?? selected ?? data.find((d) => d.deficit === '4–6' && d.time === '0–3'));
 
   function render(rows) {
     if (!node || !rows?.length) return;
@@ -96,18 +96,16 @@
         <text x="152" y="40" font-size="10.5" fill="#b4532f">win arc</text>
       </svg>
     </div>
-    <p>Each spoke runs from the <em>lowest</em> value of that indicator among the 16 game states (centre) to the <em>highest</em> (dashed ring). A bigger triangle means a more aggressive offence than in other states. The orange arc fills clockwise with the share of trailing teams that came back to win.</p>
+    <p>Compare the same spoke across cells: longer means more. The orange arc shows how often trailing teams won.</p>
     <div class="selected-state" aria-live="polite">
       {#if shown}
-        <span class="eyebrow">{hovered ? 'HOVERED' : 'SELECTED'} GAME STATE</span>
+        <span class="eyebrow">{hovered ? 'HOVERED' : selected ? 'SELECTED' : 'EXAMPLE'} GAME STATE</span>
         <h4>Down {shown.deficit} pts · {shown.time} min left</h4>
         {#each metrics as m}
           <div class="metric-stat"><span><i style={`background:${m.color}`}></i>{m.label}</span><strong>{m.fmt(shown[m.key])}</strong></div>
         {/each}
         <div class="metric-stat"><span><i class="arc-dot"></i>Came back to win</span><strong>{pct(shown.comeback_rate)}</strong></div>
         <div class="metric-stat"><span>Sample</span><strong>{shown.shots.toLocaleString()} FGA · {shown.state_games} team-games</strong></div>
-      {:else}
-        <p class="muted">Hover or click a glyph to see its exact values. Range across all states: 3PT share {pct(extremes.three_share?.[0])}–{pct(extremes.three_share?.[1])}, attempts/min {num2(extremes.shots_per_min?.[0])}–{num2(extremes.shots_per_min?.[1])}, turnovers/min {num2(extremes.turnovers_per_min?.[0])}–{num2(extremes.turnovers_per_min?.[1])}.</p>
       {/if}
     </div>
   </aside>

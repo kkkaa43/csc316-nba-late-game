@@ -60,7 +60,7 @@
       .attr('transform', (d) => `translate(0,${y(d.team)})`)
       .on('mouseenter', (_, d) => (hovered = d)).on('mouseleave', () => (hovered = null));
     asButton(bars, {
-      label: (d) => `${d.team}: ${pct(d.share)} threes on ${d.attempts} attempts`,
+      label: (d) => `${d.team}: ${pct(d.share)} threes on ${d.attempts} attempts, 95% interval ${pct(d.ci[0])} to ${pct(d.ci[1])}`,
       key: (d) => d.team,
       onActivate: (d) => { focusKey = d.team; pinned = pinned === d.team ? null : d.team; }
     });
@@ -69,7 +69,12 @@
       .attr('width', (d) => x(d.share) - m.l)
       .attr('fill', (d) => (d.team === pinned ? ACCENT : d.share >= avg ? '#2b8a8f' : '#9fb3c4'));
     bars.append('line').attr('x1', (d) => x(d.ci[0])).attr('x2', (d) => x(d.ci[1])).attr('y1', y.bandwidth() / 2).attr('y2', y.bandwidth() / 2)
-      .attr('stroke', '#33475b').attr('stroke-width', 1.2).attr('opacity', 0.55);
+      .attr('stroke', '#23374c').attr('stroke-width', 1.5);
+    [0, 1].forEach((end) => bars.append('circle')
+      .attr('cx', (d) => x(d.ci[end])).attr('cy', y.bandwidth() / 2).attr('r', 2.5)
+      .attr('fill', '#23374c').attr('stroke', '#fff').attr('stroke-width', 0.8));
+    bars.append('circle').attr('cx', (d) => x(d.share)).attr('cy', y.bandwidth() / 2).attr('r', 4.5)
+      .attr('fill', '#17273b').attr('stroke', '#fff').attr('stroke-width', 1.5);
     bars.append('text').attr('x', m.l - 8).attr('y', y.bandwidth() / 2).attr('dominant-baseline', 'middle').attr('text-anchor', 'end')
       .attr('font-size', 12).attr('font-weight', (d) => (d.team === pinned ? 800 : 600)).attr('fill', '#23374c').text((d) => d.team);
     bars.append('text').attr('x', (d) => Math.max(x(d.ci[1]), x(d.share)) + 6).attr('y', y.bandwidth() / 2).attr('dominant-baseline', 'middle')
@@ -77,8 +82,6 @@
     svg.append('line').attr('x1', x(avg)).attr('x2', x(avg)).attr('y1', m.t - 6).attr('y2', H - m.b + 6).attr('stroke', '#17273b').attr('stroke-width', 1.5).attr('stroke-dasharray', '5 4');
     svg.append('text').attr('x', x(avg)).attr('y', H - m.b + 20).attr('text-anchor', 'middle').attr('font-size', 11).attr('font-weight', 700).attr('fill', '#17273b')
       .text(`league ${pct(avg)}`);
-    svg.append('text').attr('x', m.l).attr('y', H - 4).attr('font-size', 11).attr('fill', '#4d5e70')
-      .text('Three-point attempts as % of field-goal attempts · label: share · attempts');
     restoreFocus(node, focusKey);
     focusKey = null;
   }
@@ -111,7 +114,7 @@
   {#if shown}
     <strong>{shown.team}</strong>, {scopeLabel}: {shown.threes} threes on {shown.attempts} attempts = <strong>{pct(shown.share)}</strong> (95% interval {pct(shown.ci[0])}–{pct(shown.ci[1])}; league {pct(league)}). {#if shown.ci[0] > league}Clearly above the league.{:else if shown.ci[1] < league}Clearly below the league.{:else}The interval overlaps the league average, so this gap may be noise.{/if}
   {:else}
-    Teal bars are above the league average, grey below. Whiskers show 95% intervals: in a single game state most teams have only 20–60 attempts, so many gaps are noise. Click a bar to pin a team while you change the game state.
+    Teal bars are above the league average; grey bars are below. Click a bar to pin a team.
   {/if}
 </div>
 

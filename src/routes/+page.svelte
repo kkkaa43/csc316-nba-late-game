@@ -36,7 +36,6 @@
   const peakPace = $derived(d3.greatest(states, (r) => r.shots_per_min) ?? {});
   const fgOthers = $derived(accuracy.length ? d3.sum(accuracy.filter((r) => !(r.deficit === '1–3' && r.time === '0–3')), (r) => r.makes) / d3.sum(accuracy.filter((r) => !(r.deficit === '1–3' && r.time === '0–3')), (r) => r.attempts) : NaN);
   const attemptRange = $derived(d3.extent(three, (r) => r.attempts));
-  const blowout = $derived(d3.extent(states.filter((r) => r.deficit === '11+'), (r) => r.shots_per_min));
   const seasonLabel = $derived(meta?.season_end_year ? `${meta.season_end_year - 1}–${String(meta.season_end_year).slice(-2)}` : '2024–25');
   const games = $derived(meta?.regular_season_games?.toLocaleString() ?? '1,230');
   const repo = 'https://github.com/kkkaa43/csc316-nba-late-game';
@@ -96,8 +95,8 @@
     <div class="intro-grid">
       <div><p class="kicker">SAME SCORE, DIFFERENT GAME</p><h2>Is a seven-point deficit always a seven-point deficit?</h2></div>
       <div class="intro-right">
-        <p>With twelve minutes left, a trailing team can run its normal offence. With one minute left, it has to create chances right away. The scoreboard shows the same gap, but the situation is very different.</p>
-        <p>We follow two numbers together, <strong>points behind</strong> and <strong>time left</strong>, through every fourth quarter of the {seasonLabel} regular season to see how trailing teams change their play, and whether that change actually wins games.</p>
+        <p>Down seven with twelve minutes left is different from down seven with one minute left.</p>
+        <p>We track <strong>points behind</strong> and <strong>time left</strong> across the {seasonLabel} regular season to see how trailing teams respond—and how often they win.</p>
       </div>
     </div>
     <div class="versus-grid">
@@ -113,7 +112,7 @@
         <div class="section-index">02 / THE ODDS</div>
         <div class="chapter-row">
           <div><p class="kicker">INSIGHT 1 · THE CLOCK MATTERS AS MUCH AS THE SCORE</p><h2>The same deficit gets harder to overcome every minute.</h2></div>
-          <p>{#if ready}Down 1–3 at the start of the quarter, {pct(s('1–3', '9–12').comeback_rate)} of teams came back. Down 7–10, it falls from {pct(s('7–10', '9–12').comeback_rate)} to {pct(s('7–10', '0–3').comeback_rate)} as the clock runs out.{/if} Click any cell: your pick follows you through every chart below.</p>
+          <p>{#if ready}Down 7–10, comeback rate falls from {pct(s('7–10', '9–12').comeback_rate)} early to {pct(s('7–10', '0–3').comeback_rate)} in the final three minutes.{/if} Click a cell to follow that state through the story.</p>
         </div>
       </div>
       <div class="chart-card">
@@ -122,7 +121,7 @@
           <span class="chart-pill">HEATMAP · CLICK TO SELECT</span>
         </div>
         {#if states.length}<ComebackHeatmap data={states} />{:else}<div class="skeleton">Loading fourth-quarter game states…</div>{/if}
-        <div class="chart-note"><span>HOW IT'S COUNTED</span><p>A team-game counts once per cell if the team trailed by that margin at any event in that time window; the same game can appear in several cells. "Won" includes overtime wins. The final cell (0–3 min) includes 3:00 exactly.</p></div>
+        <div class="chart-note"><span>HOW IT'S COUNTED</span><p>Each team-game counts once per state it entered. Wins include overtime; the final window includes 3:00 exactly.</p></div>
       </div>
     </div>
   </section>
@@ -133,7 +132,7 @@
         <div class="section-index">03 / THE RESPONSE</div>
         <div class="chapter-row">
           <div><p class="kicker">INSIGHT 2 · SHOT SELECTION SHIFTS LATE</p><h2>In the final minutes, the three-pointer becomes the plan.</h2></div>
-          <p>{#if ready}For the first nine minutes, about 40–44% of a trailing team's shots are threes, whatever the score. In the final three minutes the lines jump, peaking at <strong>{pct(peak3.three_share)}</strong> when down {peak3.deficit}, the deficit where one or two threes could tie the game.{/if}
+          <p>{#if ready}In the final three minutes, three-point share peaks at <strong>{pct(peak3.three_share)}</strong> when down {peak3.deficit}.{/if}
             {#if ready}<button class="story-link" onclick={() => show(peak3.deficit, peak3.time)}>Select that state →</button>{/if}</p>
         </div>
       </div>
@@ -143,7 +142,7 @@
           <span class="chart-pill">LINE CHART</span>
         </div>
         {#if three.length}<ThreePointChart data={three} />{:else}<div class="skeleton">Loading shot-selection data…</div>{/if}
-        <div class="chart-note"><span>HOW IT'S COUNTED</span><p>The deficit is measured <em>before</em> each shot, so a made three is filed under the score the shooter faced. Each point is based on {attemptRange[0]?.toLocaleString()}–{attemptRange[1]?.toLocaleString()} attempts; hover a point for its exact count.</p></div>
+        <div class="chart-note"><span>HOW IT'S COUNTED</span><p>The deficit is measured <em>before</em> each shot. Each point uses {attemptRange[0]?.toLocaleString()}–{attemptRange[1]?.toLocaleString()} attempts.</p></div>
       </div>
     </div>
   </section>
@@ -154,16 +153,16 @@
         <div class="section-index">04 / THE TACTICS</div>
         <div class="chapter-row">
           <div><p class="kicker">INSIGHT 3 · MORE THREES, FASTER SHOTS, SAME TURNOVERS</p><h2>Every game state leaves a tactical fingerprint.</h2></div>
-          <p>{#if ready}Our custom glyph shows three habits at once. Close games swell in the final three minutes: down {peakPace.deficit}, trailing teams take <strong>{num2(peakPace.shots_per_min)}</strong> shots per minute, the most of any state. Down 11+, the fingerprint barely changes ({num2(blowout[0])}–{num2(blowout[1])} shots per minute): teams far behind don't really speed up.{/if}</p>
+          <p>{#if ready}Down {peakPace.deficit} in the final three minutes, trailing teams take <strong>{num2(peakPace.shots_per_min)}</strong> shots per minute—the fastest state. Compare its fingerprint with earlier states.{/if}</p>
         </div>
       </div>
       <div class="chart-card fingerprint-card">
         <div class="chart-card-header">
-          <div><span class="chart-overline">CHART 3 · J4-R · OUR NOVEL VIEW</span><h3>The Tactical Fingerprint Map</h3><p class="chart-sub">Three-point share, attempts per minute and turnovers per minute (spokes) plus comeback rate (arc), per game state</p></div>
+          <div><span class="chart-overline">CHART 3 · J4-R</span><h3>The Tactical Fingerprint Map</h3><p class="chart-sub">Three spokes for team habits; orange arc for comeback rate. Hover or click a state.</p></div>
           <span class="chart-pill novel">NOVEL GLYPH DESIGN</span>
         </div>
         {#if states.length}<FingerprintMap data={states} />{:else}<div class="skeleton">Loading tactical fingerprints…</div>{/if}
-        <div class="chart-note"><span>DESIGN NOTE</span><p>Spokes use separate min–max scales, so compare a spoke with the same spoke in other glyphs, not with the other spokes. "Per minute" means per minute of game clock spent trailing in that state. The arc is the historical outcome, not a prediction.</p></div>
+        <div class="chart-note"><span>READING NOTE</span><p>Each spoke has its own scale across the 16 states. Per-minute rates use game-clock time spent trailing; the arc is a historical rate.</p></div>
       </div>
     </div>
   </section>
@@ -174,7 +173,7 @@
         <div class="section-index">05 / THE COST</div>
         <div class="chapter-row">
           <div><p class="kicker">INSIGHT 4 · RUSHED SHOTS MISS MORE</p><h2>In one-possession games, the late shots stop falling.</h2></div>
-          <p>{#if ready}Across the other 15 states, trailing teams shoot about {pct(fgOthers)} from the field. Down 1–3 in the final three minutes, that drops to <strong>{pct(a('1–3', '0–3').fg_pct)}</strong>, and their threes fall just <strong>{pct(a('1–3', '0–3').three_pct)}</strong> of the time.{/if}
+          <p>{#if ready}Down 1–3 in the final three minutes, teams shoot <strong>{pct(a('1–3', '0–3').fg_pct)}</strong> from the field, versus {pct(fgOthers)} across the other states.{/if}
             {#if ready}<button class="story-link" onclick={() => show('1–3', '0–3')}>Select that state →</button>{/if}</p>
         </div>
       </div>
@@ -184,7 +183,7 @@
           <span class="chart-pill">DIVERGING HEATMAP</span>
         </div>
         {#if accuracy.length}<AccuracyHeatmap data={accuracy} />{:else}<div class="skeleton">Loading accuracy data…</div>{/if}
-        <div class="chart-note"><span>READING THIS CHART</span><p>Orange cells are below the average, blue above; "pts" in each cell is the gap in percentage points. With about 1,000 attempts per cell, gaps under ±3 points are within normal noise; use the 95% interval in the detail line.</p></div>
+        <div class="chart-note"><span>READING THIS CHART</span><p>Orange is below average; blue is above. “Pts” means percentage points. Select a cell for its 95% interval.</p></div>
       </div>
     </div>
   </section>
@@ -195,7 +194,7 @@
         <div class="section-index">06 / THE TEST</div>
         <div class="chapter-row">
           <div><p class="kicker">INSIGHT 5 · SPEEDING UP IS NOT A STRATEGY</p><h2>Teams that sped up didn't come back more often.</h2></div>
-          <p>We compared each trailing team's shots in the last five minutes with the five minutes before. If urgency worked, the faster teams (right side of each panel) would win more. Within each deficit, they don't: the comeback rate stays close to that deficit's average.</p>
+          <p>We compared shots in the final five minutes with the five before. Within each deficit, shooting faster did not correspond to more comebacks.</p>
         </div>
       </div>
       <div class="chart-card">
@@ -204,7 +203,7 @@
           <span class="chart-pill">BUBBLE CHART · SMALL MULTIPLES</span>
         </div>
         {#if paceGames.length}<PaceChart data={paceGames} />{:else}<div class="skeleton">Loading game-level pace data…</div>{/if}
-        <div class="chart-note"><span>CAVEAT</span><p>This is descriptive, not causal: a team that falls further behind may shoot more <em>because</em> it is losing, and a team that takes the lead stops needing to hurry. Clicking a bubble selects that deficit with 3–6 minutes left (the 5:00 mark) in the other charts.</p></div>
+        <div class="chart-note"><span>CAVEAT</span><p>This comparison is descriptive: a growing deficit can itself lead to faster shooting. Clicking a bubble selects that deficit at the 5:00 mark.</p></div>
       </div>
     </div>
   </section>
@@ -215,12 +214,12 @@
         <div class="section-index">07 / THE TEAMS</div>
         <div class="chapter-row">
           <div><p class="kicker">INSIGHT 6 · LEAGUE AVERAGES HIDE TEAM STYLES</p><h2>Some teams lean on the three far more than others.</h2></div>
-          <p>Pick a game state in any chart above and this ranking updates to show each team's three-point share in that exact situation. Watch the whiskers: inside a single state most teams have only a few dozen attempts, so only the extremes stand out from the league average.</p>
+          <p>Choose a game state to compare teams. Check the interval dots: small samples make many differences uncertain.</p>
         </div>
       </div>
       <div class="chart-card">
         <div class="chart-card-header">
-          <div><span class="chart-overline">CHART 6 · H4 · TEAM COMPARISON</span><h3>Each team's three-point share while trailing</h3><p class="chart-sub">Three-point attempts ÷ field-goal attempts, with 95% intervals; dashed line = league</p></div>
+          <div><span class="chart-overline">CHART 6 · H4 · TEAM COMPARISON</span><h3>Each team's three-point share while trailing</h3><p class="chart-sub">Dot = team share · end dots = 95% interval · dashed line = league average</p></div>
           <span class="chart-pill">LINKED BAR CHART</span>
         </div>
         {#if teamStates.length}<TeamBars data={teamStates} />{:else}<div class="skeleton">Loading team data…</div>{/if}

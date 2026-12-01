@@ -1,6 +1,6 @@
 # Final video: script and shot list (2:00 maximum)
 
-Due with the final ZIP on **Sun 6 Dec 2026, 23:59**. The rubric gives points for: viewable by TFs and
+Due with the final ZIP on **Tue 1 Dec 2026, 12:00 pm**. The rubric gives points for: viewable by TFs and
 **≤ 2:00** (1), spoken narration presenting the story *and* the interactions (2), suitable for a general
 audience (1).
 

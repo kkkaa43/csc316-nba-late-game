@@ -1,4 +1,4 @@
-# Final submission checklist (due Sun 6 Dec 2026, 23:59; one ZIP, submitted once by the team's submitter)
+# Final submission checklist (due Tue 1 Dec 2026, 12:00 pm; one ZIP, submitted once by the team's submitter)
 
 ## ZIP contents
 
@@ -10,7 +10,7 @@
 | Data + field description file | "Data (submitted and with a file describing data fields)" | `static/data/*`, `data/cleaned/q4_events.csv`, `data/DATA_DICTIONARY.md` | ✅ (regenerate q4_events first) |
 | Code (clean and documented) | "Code" | `src/`, `scripts/`, `tests/`, configs | ✅ |
 | Link to project website | "Link to project website" | `WEBSITE.txt` (created by the script) + README + process book | ✅ |
-| Peer evaluation form, **each member individually** | Completeness | https://forms.gle/eBptv6YGT5b2j6br5 | ☐ ☐ ☐ |
+| Peer evaluation form, **each member individually** | Completeness | https://forms.gle/K1ZJuYzPqFPZNVVd8 | ☐ ☐ ☐ |
 
 ## Build the ZIP
 

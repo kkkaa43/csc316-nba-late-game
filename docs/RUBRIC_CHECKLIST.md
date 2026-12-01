@@ -1,11 +1,14 @@
 # Final-project rubric: status (audit of 20 Nov 2026)
 
+Planning snapshot taken during development. Items marked 👤 were handed to the team; the process book
+records what was done afterwards (think-aloud tests, TF feedback, final changes).
+
 Legend: ✅ met · 🔧 fixed in this audit · 👤 needs a team member (cannot be done in code)
 
 | Rubric item | Status | Evidence / what is left |
 |---|---|---|
 | **Completeness**: team agreement, proposal | ✅ | Submitted earlier on Quercus (per team). |
-| Completeness: all required files, peer assessment from each member | 👤 | ZIP: `docs/SUBMISSION_CHECKLIST.md`; each member fills https://forms.gle/eBptv6YGT5b2j6br5 |
+| Completeness: all required files, peer assessment from each member | 👤 | ZIP: `docs/SUBMISSION_CHECKLIST.md`; each member fills https://forms.gle/K1ZJuYzPqFPZNVVd8 |
 | Completeness: TFs can read the process book and view the video | 👤 | Export Google Doc to PDF; MP4 H.264. |
 | **Map & Data**: audience, initial questions | ✅ | Process book M2 (13 questions, bettor audience). |
 | Map & Data: data description incl. cleanup | 🔧 | README "Cleaning steps" + `data/DATA_DICTIONARY.md`; M7 text in process book still says illustrative data → updated in the M8/Final draft section. |

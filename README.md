@@ -104,7 +104,7 @@ scripts/build_data.py            download, clean, aggregate
 tests/test_pipeline.py           unit tests for the pipeline
 data/DATA_DICTIONARY.md          field descriptions for every data file
 docs/                            rubric checklist, video script, test plan, check-in talk, ZIP checklist
-process_book/                    Prototype V1 addendum PDF (the full process book is a Google Doc)
+process_book/                    Prototype V1 addendum PDF; the final ZIP also holds the full process book PDF
 reference/                       the team's earlier exploratory notebook
 ```
 
